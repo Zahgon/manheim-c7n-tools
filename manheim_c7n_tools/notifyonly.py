@@ -58,19 +58,7 @@ class NotifyOnlyPolicy:
         :return: policy, modified for notify-only mode
         :rtype: dict
         """
-        if 'notify_only' in policy:
-            del policy['notify_only']
-        for k in policy.keys():
-            if k in ['comment', 'comments', 'description']:
-                policy[k] = self._fix_comment(policy[k])
-            if k == 'tags':
-                policy[k] = self._fix_tags(policy[k])
-            if k == 'actions':
-                policy[k] = self._fix_actions(policy[k])
-        # this needs to happen AFTER all _fix_actions calls...
-        if 'filters' in policy:
-            policy['filters'] = self._fix_filters(policy['filters'])
-        return policy
+        pass
 
     def _fix_filters(self, filters: List) -> List:
         """
@@ -82,21 +70,7 @@ class NotifyOnlyPolicy:
         :return: fixed filters
         :rtype: list
         """
-        tag_changes = {
-            f'tag:{x}': f'tag:{x}-notify-only' for x in self._mark_for_op_tags
-        }
-        for idx, item in enumerate(filters):
-            # each item should be a dict
-            if not isinstance(item, type({})):
-                continue
-            for k in list(item.keys()):
-                v = item[k]
-                if isinstance(v, type([])):
-                    item[k] = self._fix_filters(v)
-                if k in tag_changes:
-                    del item[k]
-                    item[tag_changes[k]] = v
-        return filters
+        pass
 
     def _fix_comment(self, comment: str) -> str:
         """
@@ -108,7 +82,7 @@ class NotifyOnlyPolicy:
         :return: the modified comment
         :rtype: str
         """
-        return f'NOTIFY ONLY: {comment}'
+        pass
 
     def _fix_tags(self, tags: List[str]) -> List[str]:
         """
@@ -120,7 +94,7 @@ class NotifyOnlyPolicy:
         :return: the modified list, with a notify-only tag appended
         :rtype: list
         """
-        return tags + ['notify-only']
+        pass
 
     def _fix_actions(self, original: List) -> List:
         """
@@ -141,26 +115,7 @@ class NotifyOnlyPolicy:
         :return: new list of actions
         :rtype: list
         """
-        result = []
-        for item in original:
-            if not isinstance(item, type({})):
-                logger.info('NotifyOnlyPolicy - removing action: %s', item)
-                continue
-            a_type = item.get('type', '')
-            if a_type == 'notify':
-                result.append(self._fix_notify_action(item))
-            if a_type == 'mark' or a_type == 'tag':
-                result.append(self._fix_tag_action(item))
-            elif a_type == 'mark-for-op':
-                result.append(self._fix_mark_for_op_action(item))
-            elif a_type in ['remove-tag', 'unmark', 'untag']:
-                result.append(self._fix_untag_action(item))
-            else:
-                logger.info(
-                    'NotifyOnlyPolicy - removing %s action: %s', a_type, item
-                )
-                continue
-        return result
+        pass
 
     def _fix_notify_action(self, item: dict) -> dict:
         """
@@ -176,12 +131,7 @@ class NotifyOnlyPolicy:
         :return: the modified action
         :rtype: dict
         """
-        if 'violation_desc' in item:
-            item['violation_desc'] = 'NOTIFY ONLY: ' + item['violation_desc']
-        if 'action_desc' in item:
-            item['action_desc'] = 'in the future (currently notify-only) ' + \
-                                  item['action_desc']
-        return item
+        pass
 
     def _fix_tag_action(self, item: dict) -> dict:
         """
@@ -198,17 +148,7 @@ class NotifyOnlyPolicy:
         :return: the modified action
         :rtype: dict
         """
-        if 'tag' in item:
-            item['tag'] = item['tag'] + '-notify-only'
-        if 'key' in item:
-            item['key'] = item['key'] + '-notify-only'
-        if 'tags' in item:
-            item['tags'] = {
-                f'{k}-notify-only': v for k, v in item['tags'].items()
-            }
-        if 'tag' not in item and 'key' not in item and 'tags' not in item:
-            item['tag'] = f'{DEFAULT_TAG}-notify-only'
-        return item
+        pass
 
     def _fix_mark_for_op_action(self, item: dict) -> dict:
         """
@@ -221,11 +161,7 @@ class NotifyOnlyPolicy:
         :return: the modified action
         :rtype: dict
         """
-        if 'tag' not in item:
-            item['tag'] = DEFAULT_TAG
-        self._mark_for_op_tags.append(item['tag'])
-        item['tag'] += '-notify-only'
-        return item
+        pass
 
     def _fix_untag_action(self, item: dict) -> dict:
         """
@@ -239,7 +175,4 @@ class NotifyOnlyPolicy:
         :return: the modified action
         :rtype: dict
         """
-        if 'tags' not in item:
-            item['tags'] = [f'{DEFAULT_TAG}']
-        item['tags'] = [f'{tag}-notify-only' for tag in item['tags']]
-        return item
+        pass

@@ -341,70 +341,27 @@ class PolicyGen(object):
         Fail if function-prefix doesn't match between manheim-c7n-tools config
         and the policy.
         """
-        fp = policy.get('mode', {}).get('function-prefix', 'custodian-')
-        if fp != self._config.function_prefix:
-            return False
-        return True
+        pass
 
     def _check_policy_marked_for_op_first(self, policy):
         """
         Policy includes a marked-for-op filter, but it is not the first filter.
         """
-        if 'filters' not in policy:
-            return True
-        if "'type': 'marked-for-op'" not in str(policy['filters']):
-            return True
-        try:
-            if policy['filters'][0].get('type', '') == 'marked-for-op':
-                return True
-        except AttributeError:
-            # first filter isn't even a dict; that's a failure
-            pass
-        # fail - first filter isn't marked-for-op
-        return False
+        pass
 
     def _check_policy_mark_but_no_tag_filter(self, policy):
         """
         Policy performs a mark action, but does not filter out resources already
         marked with that tag.
         """
-        if 'filters' not in policy:
-            return True
-        if 'actions' not in policy:
-            return True
-        mark_tags = []
-        for a in policy['actions']:
-            if not isinstance(a, type({})):
-                # not a dict, can't be a mark action
-                continue
-            if a.get('type', '') != 'mark-for-op':
-                continue
-            mark_tags.append(a['tag'])
-        for t in mark_tags:
-            tag_filter = {'tag:%s' % t: 'absent'}
-            if tag_filter not in policy['filters']:
-                return False
-        return True
+        pass
 
     def _check_policy_mark_for_op_bad_message(self, policy):
         """
         mark-for-op action has message that does not end with
         ": {op}@{action_date}" (won't be parsed by c7n and will be ignored)
         """
-        success = True
-        if 'actions' not in policy:
-            return True
-        for a in policy['actions']:
-            if not isinstance(a, type({})):
-                # not a dict, can't be a mark action
-                continue
-            if a.get('type', '') != 'mark-for-op':
-                continue
-            if 'message' not in a:
-                continue
-            if not a['message'].endswith(': {op}@{action_date}'):
-                success = False
-        return success
+        pass
 
     def _generate_cleanup_policies(self, policies):
         """

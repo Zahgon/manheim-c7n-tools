@@ -56,14 +56,8 @@ BOTOCORE_MAX_ATTEMPTS = 10
 class UTC(tzinfo):
     """UTC"""
 
-    def utcoffset(self, dt):
-        return timedelta(0)
 
-    def tzname(self, dt):
-        return "UTC"
 
-    def dst(self, dt):
-        return timedelta(0)
 
 
 class LambdaHealthChecker(object):
@@ -405,23 +399,7 @@ class CustodianErrorReporter(object):
         :return: the URL of the queue
         :rtype: str
         """
-        m = re.match(r'^arn:aws:sqs:[^:]+:(\d+):([^:]+)$', arn)
-        assert m is not None
-        acct_id = m.group(1)
-        queue_name = m.group(2)
-        logger.debug(
-            'Looking up SQS Queue URL for ARN %s (owner=%s name=%s)',
-            arn, acct_id, queue_name
-        )
-        try:
-            url = self._sqs.get_queue_url(
-                QueueName=queue_name, QueueOwnerAWSAccountId=acct_id
-            )['QueueUrl']
-            logger.info('Found SQS Queue URL as %s for %s', url, arn)
-            return url
-        except self._sqs.exceptions.QueueDoesNotExist:
-            logger.info('SQS Queue %s does not exist', arn)
-            return None
+        pass
 
     def run(self, never_match_re=None):
         """ collect and report on all cloud-custodian Lambda errors """

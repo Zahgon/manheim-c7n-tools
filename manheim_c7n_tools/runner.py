@@ -313,24 +313,7 @@ class MailerStep(BaseStep):
 
         :return: c7n-mailer config
         """
-        conf = deepcopy(self.config.mailer_config)
-        jsonschema.validate(conf, MAILER_SCHEMA)
-        mailer_setup_defaults(conf)
-        logger.debug('Default mailer config: %s', conf)
-        if 'templates_folders' not in conf:
-            conf['templates_folders'] = []
-        for d in [
-            os.path.abspath('./mailer-templates'),
-            '/manheim_c7n_tools/manheim_c7n_tools/mailer-templates',
-            os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                'mailer-templates'
-            )
-        ]:
-            if os.path.isdir(d):
-                conf['templates_folders'].insert(0, d)
-        logger.info('Generated mailer config: %s', conf)
-        return conf
+        pass
 
     def run(self):
         conf = self.mailer_config
